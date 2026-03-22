@@ -1,0 +1,68 @@
+```plaintext
+OWN_AI/
+│
+├─ .venv311/                  # Optional Python 3.11 virtualenv used by the project
+├─ main.py                    # Точка входа (запуск системы)
+├─ jarvis.py                  # Мозг ассистента (обработка команд)
+├─ config.py                  # Настройки (API ключи, пороги)
+├─ setup_voice.py             # Запись образца твоего голоса
+├─ start_jarvis.bat           # Windows helper to launch the assistant
+├─ requirements.txt           # Python dependencies (see .venv311)
+│
+├─ voice/                     # Всё про голос
+│   ├─ __init__.py
+│   ├─ stt.py                 # Speech-to-Text (Vosk)
+│   ├─ tts.py                 # Text-to-Speech (pyttsx3)
+│   ├─ voice_check.py         # Биометрическая проверка
+│   ├─ record.py              # Запись с микрофона
+│   └─ beep.py                # Звуковой сигнал
+│
+├─ core/                      # Ядро системы
+│   ├─ __init__.py
+│   ├─ brain.py               # AI-принятие решений
+│   ├─ llm_client.py          # Работа с LLM (Ollama/проч.)
+│   ├─ memory_manager.py      # Память (короткая + долгая)
+│   ├─ state.py               # Состояние/контекст ассистента
+│   └─ timers.py              # Таймеры и напоминания
+│
+├─ skills/                    # Навыки (модульные возможности)
+│   ├─ __init__.py
+│   ├─ control.py             # Управление мышью/клавиатурой
+│   ├─ email_skill.py         # Отправка Email
+│   ├─ music.py               # Музыка (YouTube)
+│   ├─ notes.py               # Голосовые заметки
+│   ├─ smalltalk.py           # Диалоги (привет, шутки)
+│   ├─ system.py              # Системные команды
+│   ├─ telegram_skill.py      # Отправка в Telegram
+│   ├─ time.py                # Время и дата
+│   ├─ vision.py              # Компьютерное зрение (OCR)
+│   ├─ weather.py             # Погода
+│   └─ web_search.py          # Поиск в интернете
+│
+├─ ui/                        # Опции UI / веб-интерфейс
+│   ├─ __init__.py
+│   ├─ chat_manager.py
+│   ├─ desktop_app.py
+│   ├─ web_server.py
+│   └─ templates/
+│       └─ index.html
+│
+├─ models/
+│   └─ vosk-ru/               # Модель распознавания речи (Vosk)
+│       ├─ README
+│       ├─ am/
+│       ├─ conf/
+│       ├─ graph/
+│       └─ ivector/
+│
+└─ data/
+    ├─ chats/                 # История чатов
+    │   ├─ 2026-01-09.json
+    │   ├─ 2026-01-11.json
+    │   └─ 2026-01-12.json
+    ├─ memory.json            # Сохранённая память
+    ├─ notes.json             # Заметки
+    ├─ jarvis.log             # Runtime log
+    ├─ jarvis_error.log       # Error log
+    └─ owner_voice.wav        # Образец твоего голоса
+```
