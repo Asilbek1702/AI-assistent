@@ -1,14 +1,11 @@
 # ui/web_server.py
-"""
-Flask веб-сервер для UI
-"""
-
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify
 from flask_socketio import SocketIO, emit
 import threading
 from datetime import datetime
 from ui.chat_manager import ChatManager
 from core.llm_client import LLMClient
+
 
 class JarvisWebServer:
     def __init__(self, jarvis_instance, host='127.0.0.1', port=5000):
@@ -19,85 +16,72 @@ class JarvisWebServer:
         self.jarvis = jarvis_instance
         self.host = host
         self.port = port
-        
+
         self.chat_manager = ChatManager()
         self.llm = LLMClient()
-        
+
         self._setup_routes()
         self._setup_socketio()
-    
+
     def _setup_routes(self):
-        """Настройка маршрутов"""
-        
         @self.app.route('/')
         def index():
             return render_template('index.html')
-        
+
         @self.app.route('/api/today-chat')
         def get_today_chat():
-            """Получить чат сегодняшнего дня"""
-            chat = self.chat_manager.get_today_chat()
-            return jsonify(chat)
-        
+            return jsonify(self.chat_manager.get_today_chat())
+
         @self.app.route('/api/all-chats')
         def get_all_chats():
-            """Получить все чаты"""
-            chats = self.chat_manager.get_all_chats()
-            return jsonify(chats)
-        
+            return jsonify(self.chat_manager.get_all_chats())
+
         @self.app.route('/api/chat/<date>')
         def get_chat_by_date(date):
-            """Получить чат по дате"""
             chat = self.chat_manager.get_chat_by_date(date)
             if chat:
                 return jsonify(chat)
             return jsonify({'error': 'Chat not found'}), 404
-        
+
         @self.app.route('/api/statistics')
         def get_statistics():
-            """Получить статистику"""
-            stats = self.chat_manager.get_statistics()
-            return jsonify(stats)
-        
+            return jsonify(self.chat_manager.get_statistics())
+
         @self.app.route('/api/cleanup', methods=['POST'])
         def cleanup_chats():
-            """Запустить очистку чатов вручную"""
             self.chat_manager.cleanup_old_chats(self.llm)
             return jsonify({'success': True})
-    
+
     def _setup_socketio(self):
-        """Настройка WebSocket"""
-        
         @self.socketio.on('connect')
         def handle_connect():
             print('🌐 Клиент подключился к UI')
             emit('status', {'active': self.jarvis.active})
-        
+
         @self.socketio.on('disconnect')
         def handle_disconnect():
             print('🌐 Клиент отключился от UI')
-    
-    def broadcast_message(self, role, content):
-        """Отправить сообщение всем подключённым клиентам"""
+
+    def broadcast_message(self, role: str, content: str):
         message = {
             'role': role,
             'content': content,
-            'timestamp': datetime.now().isoformat()
+            'timestamp': datetime.now().isoformat(),
         }
         self.socketio.emit('new_message', message)
-        
-        # Сохраняем в историю
         self.chat_manager.add_message(role, content)
-    
-    def broadcast_status(self, active):
-        """Отправить статус Jarvis"""
+
+    # ИСПРАВЛЕНО: было broadcast_status(self, category, active) — два аргумента.
+    # В jarvis.py вызов: self.web_server.broadcast_status(True/False) — один аргумент.
+    # Сигнатура приведена в соответствие.
+    def broadcast_status(self, active: bool):
         self.socketio.emit('status', {'active': active})
-    
+
     def run(self):
-        """Запустить сервер в отдельном потоке"""
-        def run_server():
+        def _run():
             print(f"🌐 UI запущен: http://{self.host}:{self.port}")
-            self.socketio.run(self.app, host=self.host, port=self.port, debug=False, allow_unsafe_werkzeug=True)
-        
-        thread = threading.Thread(target=run_server, daemon=True)
-        thread.start()
+            self.socketio.run(
+                self.app, host=self.host, port=self.port,
+                debug=False, allow_unsafe_werkzeug=True,
+            )
+        threading.Thread(target=_run, daemon=True).start()

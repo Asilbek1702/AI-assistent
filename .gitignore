@@ -8,10 +8,15 @@ venv/
 .venv/
 .venv*/
 ENV/
-env/
 .vscode/
 *.log
 .DS_Store
+
+# Секреты — НИКОГДА не добавлять в Git
+.env
+
+# Данные пользователя
 data/memory.json
 data/notes.json
 data/chats/
+data/owner_voice.wav

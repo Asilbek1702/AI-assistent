@@ -7,7 +7,6 @@ cffi>=1.15.0
 requests>=2.31.0
 beautifulsoup4
 wikipedia
-pytube
 Pillow
 pytesseract
 mss
@@ -18,3 +17,7 @@ customtkinter
 Flask>=2.0
 Flask-SocketIO>=5.0
 eventlet>=0.33.0
+python-dotenv>=1.0.0
+
+# pytube заменён на yt-dlp (pytube давно сломан)
+yt-dlp>=2024.1.0

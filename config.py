@@ -1,55 +1,45 @@
 # config.py
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+# Загружаем .env из корня проекта
+load_dotenv(Path(__file__).parent / ".env")
+
+def _require(key: str) -> str:
+    """Читает переменную окружения. Предупреждает если не задана."""
+    val = os.getenv(key, "")
+    if not val:
+        print(f"⚠️  Переменная {key} не задана в .env")
+    return val
+
+# ── Общее ────────────────────────────────────────────────
 JARVIS_NAME = "Jarvis"
 
-# Аудио
-SAMPLE_RATE = 44100
+# ── Аудио ────────────────────────────────────────────────
+SAMPLE_RATE   = 44100
 RECORD_SECONDS = 3
-MIC_DEVICE = 6
+MIC_DEVICE    = 6
 
-# Пути
+# ── Пути ─────────────────────────────────────────────────
 OWNER_VOICE_PATH = "data/owner_voice.wav"
 
-# Голосовая проверка
-VOICE_THRESHOLD = 0.40
+# ── Голосовая проверка ───────────────────────────────────
+VOICE_THRESHOLD            = 0.40
 VOICE_VERIFICATION_ENABLED = True
-MAX_FAILED_VERIFICATIONS = 3
+MAX_FAILED_VERIFICATIONS   = 3
 
-# Погода (OpenWeatherMap API)
-WEATHER_API_KEY = "твой_api_ключ_здесь"
-WEATHER_CITY = "Tashkent"
+# ── Погода ───────────────────────────────────────────────
+WEATHER_API_KEY = _require("WEATHER_API_KEY")
+WEATHER_CITY    = os.getenv("WEATHER_CITY", "Tashkent")
 
-# ═══════════════════════════════════════
-# 📧 EMAIL НАСТРОЙКИ
-# ═══════════════════════════════════════
+# ── Email ────────────────────────────────────────────────
+EMAIL_ADDRESS          = _require("EMAIL_ADDRESS")
+EMAIL_PASSWORD         = _require("EMAIL_PASSWORD")
+EMAIL_SMTP_SERVER      = os.getenv("EMAIL_SMTP_SERVER", "smtp.gmail.com")
+EMAIL_SMTP_PORT        = int(os.getenv("EMAIL_SMTP_PORT", "587"))
+EMAIL_DEFAULT_RECIPIENT = os.getenv("EMAIL_DEFAULT_RECIPIENT", "")
 
-# Твой email (от которого отправлять)
-EMAIL_ADDRESS = "asilbektashpulatov687@gmail.com"
-
-# Пароль приложения (не обычный пароль!)
-# Для Gmail: https://myaccount.google.com/apppasswords
-EMAIL_PASSWORD = "zvhd rbyc lvae dubu"
-
-# SMTP сервер
-EMAIL_SMTP_SERVER = "smtp.gmail.com"  # Для Gmail
-EMAIL_SMTP_PORT = 587
-
-# Email по умолчанию (кому отправлять)
-EMAIL_DEFAULT_RECIPIENT = "recipient@example.com"
-
-# ═══════════════════════════════════════
-# 📱 TELEGRAM НАСТРОЙКИ
-# ═══════════════════════════════════════
-
-# Токен бота (получи у @BotFather)
-# 1. Открой @BotFather в Telegram
-# 2. Напиши /newbot
-# 3. Следуй инструкциям
-# 4. Скопируй токен сюда
-TELEGRAM_BOT_TOKEN = "8549350583:AAFjJ447AnWYoQXSGImgWq3dNqEGRQoEJbE"
-
-# Твой Chat ID (получи у @userinfobot)
-# 1. Открой @userinfobot в Telegram
-# 2. Напиши /start
-# 3. Скопируй свой ID сюда
-TELEGRAM_CHAT_ID = "5544377657"
+# ── Telegram ─────────────────────────────────────────────
+TELEGRAM_BOT_TOKEN = _require("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID   = _require("TELEGRAM_CHAT_ID")

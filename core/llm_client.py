@@ -4,89 +4,57 @@ import requests
 
 class LLMClient:
     def __init__(self, model="mistral", host="http://localhost:11434"):
-        self.model = model
-        self.host = host
+        self.model   = model
+        self.host    = host
         self.api_url = f"{host}/api/generate"
         self.chat_url = f"{host}/api/chat"
-        self.conversation_history = []
+        self.conversation_history: list[dict] = []
 
-    def is_available(self):
-        """Проверяет, доступен ли Ollama"""
+    def is_available(self) -> bool:
         try:
-            response = requests.get(f"{self.host}/api/tags", timeout=2)
-            return response.status_code == 200
-        except:
+            return requests.get(f"{self.host}/api/tags", timeout=2).status_code == 200
+        except Exception:
             return False
 
-    def ask(self, prompt: str, use_history=False) -> str:
-        """Простой запрос без истории"""
+    def ask(self, prompt: str, timeout: int = 30) -> str:
+        """
+        Простой одиночный запрос без истории.
+        timeout — максимум секунд ожидания (по умолчанию 30, для быстрых решений передай 3).
+        """
         try:
-            payload = {
-                "model": self.model,
-                "prompt": prompt,
-                "stream": False
-            }
-
-            response = requests.post(
+            resp = requests.post(
                 self.api_url,
-                json=payload,
-                timeout=30
+                json={"model": self.model, "prompt": prompt, "stream": False},
+                timeout=timeout,
             )
-
-            if response.status_code == 200:
-                result = response.json()
-                return result.get('response', '').strip()
-            else:
-                return ""
+            if resp.status_code == 200:
+                return resp.json().get("response", "").strip()
+        except requests.exceptions.Timeout:
+            print(f"⏱️ LLM timeout ({timeout}s)")
         except Exception as e:
             print(f"❌ Ошибка LLM: {e}")
-            return ""
+        return ""
 
-    def chat(self, message: str, system_prompt=None):
-        """Отправляет сообщение в чат с историей"""
+    def chat(self, message: str, system_prompt: str | None = None) -> str:
+        """Отправляет сообщение в чат с историей диалога."""
         try:
-            # Добавляем системный промпт при первом сообщении
-            if system_prompt and len(self.conversation_history) == 0:
-                self.conversation_history.append({
-                    "role": "system",
-                    "content": system_prompt
-                })
+            if system_prompt and not self.conversation_history:
+                self.conversation_history.append({"role": "system", "content": system_prompt})
 
-            # Добавляем сообщение пользователя
-            self.conversation_history.append({
-                "role": "user",
-                "content": message
-            })
+            self.conversation_history.append({"role": "user", "content": message})
 
-            payload = {
-                "model": self.model,
-                "messages": self.conversation_history,
-                "stream": False
-            }
-
-            response = requests.post(
+            resp = requests.post(
                 self.chat_url,
-                json=payload,
-                timeout=30
+                json={"model": self.model, "messages": self.conversation_history, "stream": False},
+                timeout=30,
             )
-
-            if response.status_code == 200:
-                result = response.json()
-                assistant_message = result.get('message', {}).get('content', '').strip()
-
-                # Добавляем ответ ассистента в историю
-                self.conversation_history.append({
-                    "role": "assistant",
-                    "content": assistant_message
-                })
-
-                return assistant_message
-            else:
-                return ""
+            if resp.status_code == 200:
+                answer = resp.json().get("message", {}).get("content", "").strip()
+                self.conversation_history.append({"role": "assistant", "content": answer})
+                return answer
         except Exception as e:
-            print(f"❌ Ошибка LLM: {e}")
-            return ""
+            print(f"❌ Ошибка LLM chat: {e}")
+        return ""
 
     def clear_history(self):
-        """Очищает историю разговора"""
-        self.conversation_history = []
+        self.conversation_history.clear()
